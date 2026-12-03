@@ -1,0 +1,22 @@
+name: strip-upload-prefix
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strip numeric prefixes from uploaded files
+        run: |
+          changed=0
+          find . -path ./.git -prune -o -type f -name '[0-9]*-*' -print | while read -r f; do
+            d=$(dirname "$f"); b=$(basename "$f"); n=$(echo "$b" | sed 's/^[0-9]*-//')
+            [ "$n" != "$b" ] && mv -f "$f" "$d/$n"
+          done
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          if ! git diff --cached --quiet; then git commit -m "rename uploads"; git push; fi
