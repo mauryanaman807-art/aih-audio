@@ -17,6 +17,7 @@ for e in d['feed'].get('entry', []):
     link = next((l['href'] for l in e['link'] if l['rel'] == 'alternate'), '')
     text = re.sub(r'<[^>]+>', ' ', c)
     text = re.sub(r'\s+', ' ', html.unescape(text)).strip()
+    text = re.sub(r'^\(?\s*(AI[- ]generated[^)]*\)|Image[^)]*\))\s*','',text)
     desc = text[:150]
     page = (TPL.replace('{{TITLE}}', html.escape(title)).replace('{{DESC}}', html.escape(desc))
             .replace('{{VID}}', vid).replace('{{LINK}}', html.escape(link)).replace('{{BASE}}', BASE)
