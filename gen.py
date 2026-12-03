@@ -7,6 +7,7 @@ d = json.load(urllib.request.urlopen(urllib.request.Request(FEED, headers={'User
 os.makedirs('v', exist_ok=True)
 TPL = open('v-template.html', encoding='utf8').read()
 TPLA = open('v-template-audio.html', encoding='utf8').read()
+ALIAS = {'2026/10/2026': '2026-oct-post82'}
 n = 0
 for e in d['feed'].get('entry', []):
     c = e['content']['$t']
@@ -14,6 +15,9 @@ for e in d['feed'].get('entry', []):
     link0 = next((l['href'] for l in e['link'] if l['rel'] == 'alternate'), '')
     sm = re.search(r'/([^/]+)\.html', link0)
     slug = sm.group(1) if sm else ''
+    ym = re.search(r'/(\d{4})/(\d{2})/([^/]+)\.html', link0)
+    if ym:
+        slug = ALIAS.get(ym.group(1) + '/' + ym.group(2) + '/' + ym.group(3), slug)
     if not m:
         if slug and os.path.exists('audio/%s.mp3' % slug):
             vid = slug
