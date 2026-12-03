@@ -6,20 +6,30 @@ APK = BASE + '/AIH-Audio.apk'
 d = json.load(urllib.request.urlopen(urllib.request.Request(FEED, headers={'User-Agent': 'aih-gen'})))
 os.makedirs('v', exist_ok=True)
 TPL = open('v-template.html', encoding='utf8').read()
+TPLA = open('v-template-audio.html', encoding='utf8').read()
 n = 0
 for e in d['feed'].get('entry', []):
     c = e['content']['$t']
     m = re.search(r'data-yt="([A-Za-z0-9_-]{11})"', c)
+    link0 = next((l['href'] for l in e['link'] if l['rel'] == 'alternate'), '')
+    sm = re.search(r'/([^/]+)\.html', link0)
+    slug = sm.group(1) if sm else ''
     if not m:
-        continue
-    vid = m.group(1)
+        if slug and os.path.exists('audio/%s.mp3' % slug):
+            vid = slug
+            tpl = TPLA
+        else:
+            continue
+    else:
+        vid = m.group(1)
+        tpl = TPL
     title = e['title']['$t']
     link = next((l['href'] for l in e['link'] if l['rel'] == 'alternate'), '')
     text = re.sub(r'<[^>]+>', ' ', c)
     text = re.sub(r'\s+', ' ', html.unescape(text)).strip()
     text = re.sub(r'^\(?\s*(AI[- ]generated[^)]*\)|Image[^)]*\))\s*','',text)
     desc = text[:150]
-    page = (TPL.replace('{{TITLE}}', html.escape(title)).replace('{{DESC}}', html.escape(desc))
+    page = (tpl.replace('{{SLUG}}', vid).replace('{{TITLE}}', html.escape(title)).replace('{{DESC}}', html.escape(desc))
             .replace('{{VID}}', vid).replace('{{LINK}}', html.escape(link)).replace('{{BASE}}', BASE)
             .replace('{{APK}}', APK).replace('{{LINKQ}}', urllib.parse.quote(link, safe='')))
     path = 'v/%s.html' % vid
